@@ -48,8 +48,8 @@
   --color-ring-offset-background: var(--background);
   --color-primary-glow: var(--primary-glow);
   --color-section-soft: var(--section-soft);
-  --font-display: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
-  --font-sans: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
