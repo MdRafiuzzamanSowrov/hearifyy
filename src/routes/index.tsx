@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import heroImg from "@/assets/hero-bangles.jpg";
+import heroImg from "@/assets/hero-headphones.jpg";
 import p1 from "@/assets/product-1.jpg";
 import p2 from "@/assets/product-2.jpg";
 import p3 from "@/assets/product-3.jpg";
@@ -8,20 +8,20 @@ import p4 from "@/assets/product-4.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "শখের সাজঘর — সুন্দর হাতের জন্য সুন্দর চুড়ি" },
-      { name: "description", content: "বিয়ে, ঈদ, পূজা কিংবা সাধারণ দিনের জন্য হাতে বাছাই করা চুড়ির কালেকশন। সারা বাংলাদেশে হোম ডেলিভারি।" },
-      { property: "og:title", content: "শখের সাজঘর" },
-      { property: "og:description", content: "হাতে বাছাই করা চুড়ির কালেকশন।" },
+      { title: "Hearify — Premium Headphones for Every Beat" },
+      { name: "description", content: "Discover premium wireless headphones, noise-canceling earbuds, and gaming headsets. Free delivery across the country." },
+      { property: "og:title", content: "Hearify" },
+      { property: "og:description", content: "Premium headphones and audio gear for every moment." },
     ],
   }),
   component: Index,
 });
 
 const products = [
-  { name: "নীল রেশমি চুড়ি", price: 350, img: p1 },
-  { name: "আকাশী কুন্দন চুড়ি", price: 480, img: p2 },
-  { name: "ব্রাইডাল ব্লু সেট", price: 950, img: p3 },
-  { name: "পাউডার ব্লু স্টোন চুড়ি", price: 420, img: p4 },
+  { name: "SkyBlue Wireless Over-Ear", price: 3500, img: p1 },
+  { name: "ANC Pro Noise Canceling", price: 4800, img: p2 },
+  { name: "BlueBuds Premium Earbuds", price: 9500, img: p3 },
+  { name: "GamerX RGB Headset", price: 4200, img: p4 },
 ];
 
 function Index() {
@@ -31,14 +31,14 @@ function Index() {
       <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <a href="#" className="text-2xl font-bold text-primary">
-            শখের সাজঘর
+            Hearify
           </a>
           <nav className="hidden items-center gap-8 md:flex">
             <a href="#collection" className="text-sm font-medium text-foreground/80 transition-colors hover:text-primary">
-              কালেকশন
+              Collection
             </a>
             <a href="#reels" className="text-sm font-medium text-foreground/80 transition-colors hover:text-primary">
-              রিলস
+              Reels
             </a>
           </nav>
           <button className="rounded-full bg-[image:var(--gradient-primary)] px-5 py-2 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105">
@@ -55,21 +55,21 @@ function Index() {
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 md:grid-cols-2 md:py-24">
           <div>
             <h1 className="text-5xl font-bold leading-tight text-foreground md:text-6xl">
-              সুন্দর হাতের জন্য
+              Sound That
               <br />
               <span className="bg-[image:var(--gradient-primary)] bg-clip-text text-transparent">
-                সুন্দর চুড়ি
+                Moves You
               </span>
             </h1>
             <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
-              বিয়ে, ঈদ, পূজা কিংবা সাধারণ দিনের জন্য — আমাদের হাতে বাছাই করা চুড়ির কালেকশন থেকে আপনার পছন্দেরটি বেছে নিন। সারা বাংলাদেশে হোম ডেলিভারি।
+              From deep bass to crystal-clear highs — explore our curated collection of premium headphones and earbuds. Perfect for music, gaming, and everyday life. Free delivery nationwide.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href="#collection"
                 className="rounded-full bg-[image:var(--gradient-primary)] px-7 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105"
               >
-                কালেকশন দেখুন
+                Shop Collection
               </a>
               <a href="#" aria-label="Facebook" className="grid h-11 w-11 place-items-center rounded-full bg-primary/90 text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105">
                 <FacebookIcon />
@@ -82,16 +82,16 @@ function Index() {
               </a>
             </div>
             <div className="mt-10 flex gap-10">
-              <Stat value="৫০০+" label="হ্যাপি কাস্টমার" />
-              <Stat value="৫০+" label="ইউনিক ডিজাইন" />
-              <Stat value="৪.৯★" label="রেটিং" />
+              <Stat value="500+" label="Happy Customers" />
+              <Stat value="50+" label="Unique Designs" />
+              <Stat value="4.9★" label="Rating" />
             </div>
           </div>
           <div className="relative">
             <div className="absolute -inset-4 rounded-3xl bg-[image:var(--gradient-primary)] opacity-20 blur-2xl" />
             <img
               src={heroImg}
-              alt="হাতে সুন্দর নীল চুড়ি"
+              alt="Premium wireless headphones in light blue"
               width={1280}
               height={960}
               className="relative aspect-[4/3] w-full rounded-3xl object-cover shadow-[var(--shadow-soft)]"
@@ -154,9 +154,9 @@ function Index() {
         style={{ background: "var(--gradient-hero)" }}
       >
         <div className="mx-auto max-w-7xl px-6 py-16 text-center">
-          <h2 className="text-4xl font-bold text-primary">শখের সাজঘর</h2>
+          <h2 className="text-4xl font-bold text-primary">Hearify</h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            ভালোবাসার ছোঁয়ায় হাতে তৈরি প্রতিটি চুড়ি — আপনার সাজে যোগ করুক রঙ, আনন্দ আর নিজের মতো করে সুন্দর হয়ে ওঠার গল্প।
+            Every beat matters. We bring you premium audio gear crafted for those who truly listen — because great sound transforms every moment into something unforgettable.
           </p>
           <div className="mt-6 flex justify-center gap-4">
             <a href="#" aria-label="Facebook" className="grid h-10 w-10 place-items-center rounded-full bg-card text-primary shadow-[var(--shadow-card)] transition-transform hover:scale-110">
@@ -169,7 +169,7 @@ function Index() {
               <MailIcon />
             </a>
           </div>
-          <p className="mt-10 text-xs text-muted-foreground">© ২০২৬ শখের সাজঘর</p>
+          <p className="mt-10 text-xs text-muted-foreground">© 2026 Hearify</p>
         </div>
       </footer>
     </div>
