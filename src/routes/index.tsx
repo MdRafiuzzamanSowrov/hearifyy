@@ -1,9 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import heroImg from "@/assets/hero-headphones.jpg";
-import p1 from "@/assets/product-1.jpg";
-import p2 from "@/assets/product-2.jpg";
-import p3 from "@/assets/product-3.jpg";
-import p4 from "@/assets/product-4.jpg";
+import { supabase } from "@/integrations/supabase/client";
+import { addToCart, getCart, getShopUser, publicUrl, setShopUser, type ShopUser } from "@/lib/shop";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -17,22 +18,55 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const products = [
-  { name: "SkyBlue Wireless Over-Ear", price: 3500, img: p1 },
-  { name: "ANC Pro Noise Canceling", price: 4800, img: p2 },
-  { name: "BlueBuds Premium Earbuds", price: 9500, img: p3 },
-  { name: "GamerX RGB Headset", price: 4200, img: p4 },
-];
-
 function Index() {
+  const [user, setUser] = useState<ShopUser | null>(null);
+  const [cartCount, setCartCount] = useState(0);
+  useEffect(() => {
+    setUser(getShopUser());
+    setCartCount(getCart().reduce((s, i) => s + i.qty, 0));
+    const onUser = () => setUser(getShopUser());
+    const onCart = () => setCartCount(getCart().reduce((s, i) => s + i.qty, 0));
+    window.addEventListener("user:update", onUser);
+    window.addEventListener("cart:update", onCart);
+    return () => {
+      window.removeEventListener("user:update", onUser);
+      window.removeEventListener("cart:update", onCart);
+    };
+  }, []);
+
+  const products = useQuery({
+    queryKey: ["products"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const reels = useQuery({
+    queryKey: ["reels"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("reels")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(6);
+      if (error) throw error;
+      return data;
+    },
+  });
+
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <a href="#" className="text-2xl font-bold text-primary">
+          <Link to="/" className="text-2xl font-bold text-primary">
             Hearify
-          </a>
+          </Link>
           <nav className="hidden items-center gap-8 md:flex">
             <a href="#collection" className="text-sm font-medium text-foreground/80 transition-colors hover:text-primary">
               Collection
@@ -41,9 +75,38 @@ function Index() {
               Reels
             </a>
           </nav>
-          <button className="rounded-full bg-[image:var(--gradient-primary)] px-5 py-2 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105">
-            Login / Register
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/cart"
+              className="relative rounded-full border border-primary/40 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+            >
+              Cart{cartCount > 0 && <span className="ml-1 rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{cartCount}</span>}
+            </Link>
+            {user ? (
+              <>
+                <span className="hidden text-sm text-muted-foreground sm:inline">Hi, {user.name.split(" ")[0]}</span>
+                <button
+                  onClick={() => {
+                    setShopUser(null);
+                    toast.success("Logged out");
+                  }}
+                  className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-accent"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/signup"
+                className="rounded-full bg-[image:var(--gradient-primary)] px-5 py-2 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105"
+              >
+                Sign Up
+              </Link>
+            )}
+            <Link to="/admin" className="rounded-full px-3 py-2 text-xs font-medium text-muted-foreground hover:text-primary">
+              Admin
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -107,18 +170,26 @@ function Index() {
             <span className="grid h-9 w-9 place-items-center rounded-lg bg-[image:var(--gradient-primary)] text-primary-foreground">▦</span>
             Watch Our Reels
           </h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[p1, p2, p4].map((src, i) => (
-              <div key={i} className="group relative aspect-[9/14] overflow-hidden rounded-3xl bg-card shadow-[var(--shadow-card)]">
-                <img src={src} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                <div className="absolute inset-0 grid place-items-center bg-gradient-to-t from-foreground/40 via-transparent to-transparent">
-                  <div className="grid h-16 w-16 place-items-center rounded-full bg-background/90 text-primary shadow-[var(--shadow-soft)] transition-transform group-hover:scale-110">
-                    <PlayIcon />
-                  </div>
+          {reels.data && reels.data.length === 0 ? (
+            <p className="text-muted-foreground">No reels yet. Add some from the admin panel.</p>
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {(reels.data ?? []).map((r) => (
+                <div key={r.id} className="group relative aspect-[9/14] overflow-hidden rounded-3xl bg-card shadow-[var(--shadow-card)]">
+                  {r.media_type === "video" ? (
+                    <video src={publicUrl(r.media_url)} controls className="h-full w-full object-cover" />
+                  ) : (
+                    <img src={publicUrl(r.media_url)} alt={r.title ?? ""} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  )}
+                  {r.title && (
+                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-foreground/70 to-transparent p-4 text-sm font-semibold text-background">
+                      {r.title}
+                    </div>
+                  )}
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -128,22 +199,42 @@ function Index() {
           <h2 className="mb-10 flex items-center gap-3 text-3xl font-bold text-foreground">
             <span>❤️</span> Just For You
           </h2>
+          {products.isLoading && <p className="text-muted-foreground">Loading...</p>}
+          {products.data && products.data.length === 0 && (
+            <p className="text-muted-foreground">No products yet. Add some from the admin panel.</p>
+          )}
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {products.map((p) => (
-              <article
-                key={p.name}
-                className="overflow-hidden rounded-3xl border border-border/60 bg-card shadow-[var(--shadow-card)] transition-transform hover:-translate-y-1"
-              >
-                <img src={p.img} alt={p.name} loading="lazy" width={800} height={800} className="aspect-square w-full object-cover" />
-                <div className="p-5">
-                  <h3 className="text-base font-semibold text-card-foreground">{p.name}</h3>
-                  <p className="mt-2 text-xl font-bold text-primary">৳{p.price}</p>
-                  <button className="mt-4 w-full rounded-full border border-primary/40 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">
-                    View Details
-                  </button>
-                </div>
-              </article>
-            ))}
+            {(products.data ?? []).map((p) => {
+              const images = (p.images as string[]) ?? [];
+              const img = images[0] ? publicUrl(images[0]) : "";
+              return (
+                <article
+                  key={p.id}
+                  className="overflow-hidden rounded-3xl border border-border/60 bg-card shadow-[var(--shadow-card)] transition-transform hover:-translate-y-1"
+                >
+                  {img ? (
+                    <img src={img} alt={p.name} loading="lazy" className="aspect-square w-full object-cover" />
+                  ) : (
+                    <div className="grid aspect-square w-full place-items-center bg-muted text-muted-foreground">No image</div>
+                  )}
+                  <div className="p-5">
+                    <h3 className="text-base font-semibold text-card-foreground">{p.name}</h3>
+                    {p.description && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{p.description}</p>}
+                    <p className="mt-2 text-xl font-bold text-primary">৳{p.price}</p>
+                    <button
+                      disabled={p.stock <= 0}
+                      onClick={() => {
+                        addToCart({ id: p.id, name: p.name, price: Number(p.price), image: img });
+                        toast.success("Added to cart");
+                      }}
+                      className="mt-4 w-full rounded-full border border-primary/40 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {p.stock > 0 ? "Add to Cart" : "Out of stock"}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
