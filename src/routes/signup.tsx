@@ -61,7 +61,7 @@ function SignupPage() {
           </button>
         </form>
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          <Link to="/" className="text-primary hover:underline">← Back to shop</Link>
+          Already have an account? <Link to="/login" className="text-primary hover:underline">Login</Link>
         </p>
       </div>
     </div>

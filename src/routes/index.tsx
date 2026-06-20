@@ -107,12 +107,20 @@ function Index() {
                 </button>
               </>
             ) : (
-              <Link
-                to="/signup"
-                className="rounded-full bg-[image:var(--gradient-primary)] px-5 py-2 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105"
-              >
-                Sign Up
-              </Link>
+              <>
+                <Link
+                  to="/login"
+                  className="rounded-full border border-primary/40 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/signup"
+                  className="rounded-full bg-[image:var(--gradient-primary)] px-5 py-2 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105"
+                >
+                  Sign Up
+                </Link>
+              </>
             )}
             {isAdmin && (
               <Link to="/admin" className="rounded-full border border-primary/40 px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/10">
@@ -147,13 +155,16 @@ function Index() {
               >
                 Shop Collection
               </a>
-              <a href="#" aria-label="Facebook" className="grid h-11 w-11 place-items-center rounded-full bg-primary/90 text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105">
+              <a href="https://www.facebook.com/profile.php?id=61590664724632" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid h-11 w-11 place-items-center rounded-full bg-primary/90 text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105">
                 <FacebookIcon />
               </a>
-              <a href="#" aria-label="WhatsApp" className="grid h-11 w-11 place-items-center rounded-full bg-primary-glow text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105">
+              <a href="https://wa.me/8801345354387" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid h-11 w-11 place-items-center rounded-full bg-primary-glow text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105">
                 <WhatsAppIcon />
               </a>
-              <a href="#" aria-label="Email" className="grid h-11 w-11 place-items-center rounded-full bg-accent text-accent-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105">
+              <a href="https://vm.tiktok.com/ZS9j7hjdSeQF7-ewMfc/" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="grid h-11 w-11 place-items-center rounded-full bg-foreground text-background shadow-[var(--shadow-soft)] transition-transform hover:scale-105">
+                <TikTokIcon />
+              </a>
+              <a href="mailto:rafiuzzamansourov@gmail.com" aria-label="Email" className="grid h-11 w-11 place-items-center rounded-full bg-accent text-accent-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105">
                 <MailIcon />
               </a>
             </div>
@@ -263,13 +274,16 @@ function Index() {
             Every beat matters. We bring you premium audio gear crafted for those who truly listen — because great sound transforms every moment into something unforgettable.
           </p>
           <div className="mt-6 flex justify-center gap-4">
-            <a href="#" aria-label="Facebook" className="grid h-10 w-10 place-items-center rounded-full bg-card text-primary shadow-[var(--shadow-card)] transition-transform hover:scale-110">
+            <a href="https://www.facebook.com/profile.php?id=61590664724632" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid h-10 w-10 place-items-center rounded-full bg-card text-primary shadow-[var(--shadow-card)] transition-transform hover:scale-110">
               <FacebookIcon />
             </a>
-            <a href="#" aria-label="WhatsApp" className="grid h-10 w-10 place-items-center rounded-full bg-card text-primary shadow-[var(--shadow-card)] transition-transform hover:scale-110">
+            <a href="https://wa.me/8801345354387" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid h-10 w-10 place-items-center rounded-full bg-card text-primary shadow-[var(--shadow-card)] transition-transform hover:scale-110">
               <WhatsAppIcon />
             </a>
-            <a href="#" aria-label="Email" className="grid h-10 w-10 place-items-center rounded-full bg-card text-primary shadow-[var(--shadow-card)] transition-transform hover:scale-110">
+            <a href="https://vm.tiktok.com/ZS9j7hjdSeQF7-ewMfc/" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="grid h-10 w-10 place-items-center rounded-full bg-card text-primary shadow-[var(--shadow-card)] transition-transform hover:scale-110">
+              <TikTokIcon />
+            </a>
+            <a href="mailto:rafiuzzamansourov@gmail.com" aria-label="Email" className="grid h-10 w-10 place-items-center rounded-full bg-card text-primary shadow-[var(--shadow-card)] transition-transform hover:scale-110">
               <MailIcon />
             </a>
           </div>
@@ -308,6 +322,13 @@ function MailIcon() {
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="m3 7 9 6 9-6" />
+    </svg>
+  );
+}
+function TikTokIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M16.5 3a5.5 5.5 0 0 0 4.5 4.5v3a8.5 8.5 0 0 1-4.5-1.3v6.6a6.2 6.2 0 1 1-6.2-6.2c.33 0 .65.03.97.08v3.13a3.1 3.1 0 1 0 2.15 2.95V3h3.08z" />
     </svg>
   );
 }
