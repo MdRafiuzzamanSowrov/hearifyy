@@ -287,7 +287,11 @@ function Index() {
               <MailIcon />
             </a>
           </div>
-          <p className="mt-10 text-xs text-muted-foreground">© 2026 Hearify</p>
+          <p className="mt-10 text-xs text-muted-foreground">
+            <a href="https://cybernetixavenue.lovable.app/" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
+              Developed by Cybernetix_Avenue
+            </a>
+          </p>
         </div>
       </footer>
     </div>
