@@ -21,6 +21,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   const [user, setUser] = useState<ShopUser | null>(null);
   const [cartCount, setCartCount] = useState(0);
+  const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
     setUser(getShopUser());
     setCartCount(getCart().reduce((s, i) => s + i.qty, 0));
@@ -28,9 +29,19 @@ function Index() {
     const onCart = () => setCartCount(getCart().reduce((s, i) => s + i.qty, 0));
     window.addEventListener("user:update", onUser);
     window.addEventListener("cart:update", onCart);
+
+    const checkAdmin = async () => {
+      const { data: sess } = await supabase.auth.getSession();
+      if (!sess.session) { setIsAdmin(false); return; }
+      const { data } = await supabase.from("user_roles").select("role").eq("user_id", sess.session.user.id).eq("role", "admin").maybeSingle();
+      setIsAdmin(!!data);
+    };
+    checkAdmin();
+    const { data: sub } = supabase.auth.onAuthStateChange(() => checkAdmin());
     return () => {
       window.removeEventListener("user:update", onUser);
       window.removeEventListener("cart:update", onCart);
+      sub.subscription.unsubscribe();
     };
   }, []);
 
@@ -103,9 +114,11 @@ function Index() {
                 Sign Up
               </Link>
             )}
-            <Link to="/admin" className="rounded-full px-3 py-2 text-xs font-medium text-muted-foreground hover:text-primary">
-              Admin
-            </Link>
+            {isAdmin && (
+              <Link to="/admin" className="rounded-full border border-primary/40 px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/10">
+                Admin
+              </Link>
+            )}
           </div>
         </div>
       </header>

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { publicUrl } from "@/lib/shop";
-import { claimFirstAdmin } from "@/lib/admin.functions";
+import { claimFirstAdmin, seedAdminAccount } from "@/lib/admin.functions";
 import { toast } from "sonner";
 import type { Session } from "@supabase/supabase-js";
 
@@ -16,15 +16,18 @@ export const Route = createFileRoute("/admin")({
 function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
+  const seed = useServerFn(seedAdminAccount);
 
   useEffect(() => {
+    // Ensure the hardcoded admin account exists. Idempotent.
+    seed({ data: undefined as never }).catch(() => {});
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setReady(true);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => sub.subscription.unsubscribe();
-  }, []);
+  }, [seed]);
 
   if (!ready) return <div className="grid min-h-screen place-items-center text-muted-foreground">Loading...</div>;
   if (!session) return <AdminLogin />;
@@ -32,7 +35,6 @@ function AdminPage() {
 }
 
 function AdminLogin() {
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,29 +42,28 @@ function AdminLogin() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const fn = mode === "signin" ? supabase.auth.signInWithPassword({ email, password }) : supabase.auth.signUp({ email, password });
-    const { error } = await fn;
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success(mode === "signin" ? "Signed in" : "Account created — sign in now");
-    if (mode === "signup") setMode("signin");
+    toast.success("Signed in");
   }
 
   return (
     <div className="grid min-h-screen place-items-center bg-section-soft px-4">
       <div className="w-full max-w-sm rounded-3xl border border-border/60 bg-card p-8 shadow-[var(--shadow-card)]">
-        <Link to="/" className="text-2xl font-bold text-primary">Hearify</Link>
-        <h1 className="mt-6 text-xl font-bold">Admin {mode === "signin" ? "Login" : "Signup"}</h1>
+        <div className="flex items-center justify-between">
+          <Link to="/" className="text-2xl font-bold text-primary">Hearify</Link>
+          <button onClick={() => history.back()} className="text-xs text-muted-foreground hover:text-primary">← Back</button>
+        </div>
+        <h1 className="mt-6 text-xl font-bold">Admin Login</h1>
+        <p className="mt-1 text-xs text-muted-foreground">Restricted area — admin access only.</p>
         <form onSubmit={submit} className="mt-4 space-y-3">
           <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm" />
           <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm" />
           <button disabled={busy} className="w-full rounded-full bg-[image:var(--gradient-primary)] px-6 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
-            {busy ? "..." : mode === "signin" ? "Sign In" : "Sign Up"}
+            {busy ? "..." : "Sign In"}
           </button>
         </form>
-        <button onClick={() => setMode(mode === "signin" ? "signup" : "signin")} className="mt-4 w-full text-xs text-muted-foreground hover:text-primary">
-          {mode === "signin" ? "No account? Sign up" : "Have an account? Sign in"}
-        </button>
       </div>
     </div>
   );
