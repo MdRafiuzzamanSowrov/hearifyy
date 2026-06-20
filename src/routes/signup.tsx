@@ -41,7 +41,10 @@ function SignupPage() {
   return (
     <div className="min-h-screen bg-section-soft px-4 py-16">
       <div className="mx-auto max-w-md rounded-3xl border border-border/60 bg-card p-8 shadow-[var(--shadow-card)]">
-        <Link to="/" className="text-2xl font-bold text-primary">Hearify</Link>
+        <div className="flex items-center justify-between">
+          <Link to="/" className="text-2xl font-bold text-primary">Hearify</Link>
+          <button onClick={() => history.back()} className="text-xs text-muted-foreground hover:text-primary">← Back</button>
+        </div>
         <h1 className="mt-6 text-2xl font-bold">Create your account</h1>
         <p className="mt-1 text-sm text-muted-foreground">Faster checkout & order tracking.</p>
         <form onSubmit={submit} className="mt-6 space-y-4">

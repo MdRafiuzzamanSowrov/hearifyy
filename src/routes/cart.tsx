@@ -64,8 +64,11 @@ function CartPage() {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border/60 px-6 py-4">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <Link to="/" className="text-2xl font-bold text-primary">Hearify</Link>
-          <Link to="/" className="text-sm text-muted-foreground hover:text-primary">← Continue shopping</Link>
+          <div className="flex items-center gap-3">
+            <button onClick={() => history.back()} className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground">← Back</button>
+            <Link to="/" className="text-2xl font-bold text-primary">Hearify</Link>
+          </div>
+          <Link to="/" className="text-sm text-muted-foreground hover:text-primary">Continue shopping</Link>
         </div>
       </header>
 
