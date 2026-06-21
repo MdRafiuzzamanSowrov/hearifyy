@@ -186,13 +186,28 @@ function Index() {
           </div>
           <div className="relative">
             <div className="absolute -inset-4 rounded-3xl bg-[image:var(--gradient-primary)] opacity-20 blur-2xl" />
-            <img
-              src={heroImg}
-              alt="Premium wireless headphones in light blue"
-              width={1280}
-              height={960}
-              className="relative aspect-[4/3] w-full rounded-3xl object-cover shadow-[var(--shadow-soft)]"
-            />
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl shadow-[var(--shadow-soft)]">
+              {heroSlides.map((src, i) => (
+                <img
+                  key={src}
+                  src={src}
+                  alt="Premium headphones"
+                  width={1280}
+                  height={960}
+                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${i === slideIdx ? "opacity-100" : "opacity-0"}`}
+                />
+              ))}
+              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
+                {heroSlides.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setSlideIdx(i)}
+                    aria-label={`Slide ${i + 1}`}
+                    className={`h-2 rounded-full transition-all ${i === slideIdx ? "w-6 bg-primary" : "w-2 bg-white/70"}`}
+                  />
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
