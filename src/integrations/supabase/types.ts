@@ -117,28 +117,31 @@ export type Database = {
       }
       shop_users: {
         Row: {
+          avatar_url: string | null
           created_at: string
           email: string
           id: string
           name: string
           password: string
-          phone: string | null
+          phone: string
         }
         Insert: {
+          avatar_url?: string | null
           created_at?: string
           email: string
           id?: string
           name: string
           password: string
-          phone?: string | null
+          phone: string
         }
         Update: {
+          avatar_url?: string | null
           created_at?: string
           email?: string
           id?: string
           name?: string
           password?: string
-          phone?: string | null
+          phone?: string
         }
         Relationships: []
       }
