@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { setShopUser } from "@/lib/shop";
+import { shopLogin } from "@/lib/shop-auth.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({
@@ -23,17 +23,16 @@ function LoginPage() {
       return;
     }
     setBusy(true);
-    const { data, error } = await supabase
-      .from("shop_users")
-      .select("id, name, email, phone, password")
-      .eq("email", form.email)
-      .maybeSingle();
-    setBusy(false);
-    if (error) return toast.error(error.message);
-    if (!data || data.password !== form.password) return toast.error("Invalid email or password");
-    setShopUser({ id: data.id, name: data.name, email: data.email, phone: data.phone });
-    toast.success(`Welcome back, ${data.name.split(" ")[0]}!`);
-    nav({ to: "/" });
+    try {
+      const data = await shopLogin({ data: { email: form.email, password: form.password } });
+      setShopUser(data);
+      toast.success(`Welcome back, ${data.name.split(" ")[0]}!`);
+      nav({ to: "/" });
+    } catch (err: any) {
+      toast.error(err?.message || "Login failed");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
