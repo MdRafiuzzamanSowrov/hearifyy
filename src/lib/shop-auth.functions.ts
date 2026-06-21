@@ -35,7 +35,7 @@ export const shopLogin = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("shop_users")
-      .select("id, name, email, phone, password")
+      .select("id, name, email, phone, password, avatar_url")
       .eq("email", data.email)
       .maybeSingle();
     if (error) throw new Error(error.message);
