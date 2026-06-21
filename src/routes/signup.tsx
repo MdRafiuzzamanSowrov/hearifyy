@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { setShopUser } from "@/lib/shop";
+import { shopSignup } from "@/lib/shop-auth.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/signup")({
@@ -23,19 +23,16 @@ function SignupPage() {
       return;
     }
     setBusy(true);
-    const { data, error } = await supabase
-      .from("shop_users")
-      .insert({ name: form.name, email: form.email, phone: form.phone || null, password: form.password })
-      .select("id, name, email, phone")
-      .single();
-    setBusy(false);
-    if (error) {
-      toast.error(error.message);
-      return;
+    try {
+      const data = await shopSignup({ data: { name: form.name, email: form.email, phone: form.phone || null, password: form.password } });
+      setShopUser(data);
+      toast.success("Account created");
+      nav({ to: "/" });
+    } catch (err: any) {
+      toast.error(err?.message || "Sign up failed");
+    } finally {
+      setBusy(false);
     }
-    setShopUser(data);
-    toast.success("Account created");
-    nav({ to: "/" });
   }
 
   return (

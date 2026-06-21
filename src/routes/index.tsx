@@ -2,6 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import heroImg from "@/assets/hero-headphones.jpg";
+import heroSlide2 from "@/assets/hero-slide-2.jpg";
+import heroSlide3 from "@/assets/hero-slide-3.jpg";
+import heroSlide4 from "@/assets/hero-slide-4.jpg";
+import heroSlide5 from "@/assets/hero-slide-5.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { addToCart, getCart, getShopUser, publicUrl, setShopUser, type ShopUser } from "@/lib/shop";
 import { toast } from "sonner";
@@ -22,6 +26,12 @@ function Index() {
   const [user, setUser] = useState<ShopUser | null>(null);
   const [cartCount, setCartCount] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
+  const heroSlides = [heroImg, heroSlide2, heroSlide3, heroSlide4, heroSlide5];
+  const [slideIdx, setSlideIdx] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setSlideIdx((i) => (i + 1) % heroSlides.length), 3500);
+    return () => clearInterval(t);
+  }, []);
   useEffect(() => {
     setUser(getShopUser());
     setCartCount(getCart().reduce((s, i) => s + i.qty, 0));
@@ -176,13 +186,28 @@ function Index() {
           </div>
           <div className="relative">
             <div className="absolute -inset-4 rounded-3xl bg-[image:var(--gradient-primary)] opacity-20 blur-2xl" />
-            <img
-              src={heroImg}
-              alt="Premium wireless headphones in light blue"
-              width={1280}
-              height={960}
-              className="relative aspect-[4/3] w-full rounded-3xl object-cover shadow-[var(--shadow-soft)]"
-            />
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl shadow-[var(--shadow-soft)]">
+              {heroSlides.map((src, i) => (
+                <img
+                  key={src}
+                  src={src}
+                  alt="Premium headphones"
+                  width={1280}
+                  height={960}
+                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${i === slideIdx ? "opacity-100" : "opacity-0"}`}
+                />
+              ))}
+              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
+                {heroSlides.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setSlideIdx(i)}
+                    aria-label={`Slide ${i + 1}`}
+                    className={`h-2 rounded-full transition-all ${i === slideIdx ? "w-6 bg-primary" : "w-2 bg-white/70"}`}
+                  />
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
