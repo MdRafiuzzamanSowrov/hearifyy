@@ -34,7 +34,7 @@ export function clearCart() {
   setCart([]);
 }
 
-export type ShopUser = { id: string; name: string; email: string; phone?: string | null };
+export type ShopUser = { id: string; name: string; email: string; phone: string; avatar_url?: string | null };
 
 export function getShopUser(): ShopUser | null {
   if (typeof window === "undefined") return null;

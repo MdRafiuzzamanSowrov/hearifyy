@@ -105,7 +105,19 @@ function Index() {
             </Link>
             {user ? (
               <>
-                <span className="hidden text-sm text-muted-foreground sm:inline">Hi, {user.name.split(" ")[0]}</span>
+                <Link
+                  to="/profile"
+                  className="flex items-center gap-2 rounded-full border border-primary/40 px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/10"
+                >
+                  {user.avatar_url ? (
+                    <img src={user.avatar_url} alt="" className="h-7 w-7 rounded-full object-cover" />
+                  ) : (
+                    <span className="grid h-7 w-7 place-items-center rounded-full bg-[image:var(--gradient-primary)] text-xs font-bold text-primary-foreground">
+                      {user.name.split(" ").map((s) => s[0]).slice(0, 2).join("").toUpperCase()}
+                    </span>
+                  )}
+                  <span className="hidden sm:inline">{user.name.split(" ")[0]}</span>
+                </Link>
                 <button
                   onClick={() => {
                     setShopUser(null);

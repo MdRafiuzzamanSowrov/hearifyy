@@ -18,14 +18,18 @@ function SignupPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.name || !form.email || !form.password) {
-      toast.error("Name, email & password are required");
+    if (!form.name || !form.email || !form.phone || !form.password) {
+      toast.error("Name, email, phone & password are all required");
+      return;
+    }
+    if (form.password.length < 6) {
+      toast.error("Password must be at least 6 characters");
       return;
     }
     setBusy(true);
     try {
-      const data = await shopSignup({ data: { name: form.name, email: form.email, phone: form.phone || null, password: form.password } });
-      setShopUser(data);
+      const data = await shopSignup({ data: { name: form.name, email: form.email, phone: form.phone, password: form.password } });
+      setShopUser({ id: data.id, name: data.name, email: data.email, phone: data.phone, avatar_url: data.avatar_url });
       toast.success("Account created");
       nav({ to: "/" });
     } catch (err: any) {
@@ -45,10 +49,10 @@ function SignupPage() {
         <h1 className="mt-6 text-2xl font-bold">Create your account</h1>
         <p className="mt-1 text-sm text-muted-foreground">Faster checkout & order tracking.</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
-          <Field label="Full name" value={form.name} onChange={(v) => setForm({ ...form, name: v })} />
-          <Field label="Email" type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} />
-          <Field label="Phone" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} />
-          <Field label="Password" type="password" value={form.password} onChange={(v) => setForm({ ...form, password: v })} />
+          <Field label="Full name *" value={form.name} onChange={(v) => setForm({ ...form, name: v })} />
+          <Field label="Email *" type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} />
+          <Field label="Phone *" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} />
+          <Field label="Password * (min 6 chars)" type="password" value={form.password} onChange={(v) => setForm({ ...form, password: v })} />
           <button
             type="submit"
             disabled={busy}

@@ -25,7 +25,7 @@ function LoginPage() {
     setBusy(true);
     try {
       const data = await shopLogin({ data: { email: form.email, password: form.password } });
-      setShopUser(data);
+      setShopUser({ id: data.id, name: data.name, email: data.email, phone: data.phone, avatar_url: data.avatar_url });
       toast.success(`Welcome back, ${data.name.split(" ")[0]}!`);
       nav({ to: "/" });
     } catch (err: any) {
