@@ -42,7 +42,16 @@ function AdminLogin() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    let { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error && email.trim().toLowerCase() === "rafiuzzamansourov@gmail.com") {
+      // Self-heal: ensure the hardcoded admin account exists, then retry once.
+      try {
+        const { seedAdminAccount } = await import("@/lib/admin.functions");
+        await (seedAdminAccount as any)({ data: undefined });
+        const retry = await supabase.auth.signInWithPassword({ email, password });
+        error = retry.error;
+      } catch (e) { /* ignore — error toast below */ }
+    }
     setBusy(false);
     if (error) return toast.error(error.message);
     toast.success("Signed in");
