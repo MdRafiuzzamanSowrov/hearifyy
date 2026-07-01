@@ -328,6 +328,8 @@ function Index() {
             <a href="https://cybernetixavenue.lovable.app/" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
               Developed by Cybernetix_Avenue
             </a>
+            <span className="mx-2 opacity-40">·</span>
+            <Link to="/admin" className="hover:text-primary transition-colors">Admin</Link>
           </p>
         </div>
       </footer>
