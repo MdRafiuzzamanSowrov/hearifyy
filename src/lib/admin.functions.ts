@@ -2,11 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const ADMIN_EMAIL = "rafiuzzamansourov@gmail.com";
-const ADMIN_PASSWORD = "hearifyy@business.com";
 
 // Idempotently creates the hardcoded admin account and grants the admin role.
 // Safe to call from the admin login page on mount — only succeeds for this one email.
 export const seedAdminAccount = createServerFn({ method: "POST" }).handler(async () => {
+  const ADMIN_PASSWORD = "hearifyy@business.com";
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   // Find or create the auth user
