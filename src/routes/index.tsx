@@ -103,24 +103,33 @@ function Index() {
             >
               Cart{cartCount > 0 && <span className="ml-1 rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{cartCount}</span>}
             </Link>
-            {user ? (
+            {user || isAdmin ? (
               <>
-                <Link
-                  to="/profile"
-                  className="flex items-center gap-2 rounded-full border border-primary/40 px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/10"
-                >
-                  {user.avatar_url ? (
-                    <img src={user.avatar_url} alt="" className="h-7 w-7 rounded-full object-cover" />
-                  ) : (
-                    <span className="grid h-7 w-7 place-items-center rounded-full bg-[image:var(--gradient-primary)] text-xs font-bold text-primary-foreground">
-                      {user.name.split(" ").map((s) => s[0]).slice(0, 2).join("").toUpperCase()}
-                    </span>
-                  )}
-                  <span className="hidden sm:inline">{user.name.split(" ")[0]}</span>
-                </Link>
+                {user && (
+                  <Link
+                    to="/profile"
+                    className="flex items-center gap-2 rounded-full border border-primary/40 px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/10"
+                  >
+                    {user.avatar_url ? (
+                      <img src={user.avatar_url} alt="" className="h-7 w-7 rounded-full object-cover" />
+                    ) : (
+                      <span className="grid h-7 w-7 place-items-center rounded-full bg-[image:var(--gradient-primary)] text-xs font-bold text-primary-foreground">
+                        {user.name.split(" ").map((s) => s[0]).slice(0, 2).join("").toUpperCase()}
+                      </span>
+                    )}
+                    <span className="hidden sm:inline">{user.name.split(" ")[0]}</span>
+                  </Link>
+                )}
+                {isAdmin && (
+                  <Link to="/admin" className="rounded-full border border-primary/40 px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/10">
+                    Admin Panel
+                  </Link>
+                )}
                 <button
-                  onClick={() => {
+                  onClick={async () => {
                     setShopUser(null);
+                    await supabase.auth.signOut();
+                    setIsAdmin(false);
                     toast.success("Logged out");
                   }}
                   className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-accent"
@@ -143,11 +152,6 @@ function Index() {
                   Sign Up
                 </Link>
               </>
-            )}
-            {isAdmin && (
-              <Link to="/admin" className="rounded-full border border-primary/40 px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/10">
-                Admin
-              </Link>
             )}
           </div>
         </div>
@@ -328,8 +332,6 @@ function Index() {
             <a href="https://cybernetixavenue.lovable.app/" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
               Developed by Cybernetix_Avenue
             </a>
-            <span className="mx-2 opacity-40">·</span>
-            <Link to="/admin" className="hover:text-primary transition-colors">Admin</Link>
           </p>
         </div>
       </footer>

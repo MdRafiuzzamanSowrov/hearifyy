@@ -1,8 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { setShopUser } from "@/lib/shop";
+import { seedAdminAccount } from "@/lib/admin.functions";
 import { shopLogin } from "@/lib/shop-auth.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
+const ADMIN_EMAIL = "rafiuzzamansourov@gmail.com";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -13,6 +18,7 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const nav = useNavigate();
+  const seedAdmin = useServerFn(seedAdminAccount);
   const [form, setForm] = useState({ email: "", password: "" });
   const [busy, setBusy] = useState(false);
 
@@ -24,6 +30,19 @@ function LoginPage() {
     }
     setBusy(true);
     try {
+      if (form.email.trim().toLowerCase() === ADMIN_EMAIL) {
+        await seedAdmin({ data: undefined as never });
+        const { error } = await supabase.auth.signInWithPassword({
+          email: form.email.trim(),
+          password: form.password,
+        });
+        if (error) throw error;
+        setShopUser(null);
+        toast.success("Admin logged in");
+        nav({ to: "/" });
+        return;
+      }
+
       const data = await shopLogin({ data: { email: form.email, password: form.password } });
       setShopUser({ id: data.id, name: data.name, email: data.email, phone: data.phone, avatar_url: data.avatar_url });
       toast.success(`Welcome back, ${data.name.split(" ")[0]}!`);
