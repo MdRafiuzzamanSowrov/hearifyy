@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import heroImg from "@/assets/hero-headphones.jpg";
 import heroSlide2 from "@/assets/hero-slide-2.jpg";
@@ -7,6 +8,7 @@ import heroSlide3 from "@/assets/hero-slide-3.jpg";
 import heroSlide4 from "@/assets/hero-slide-4.jpg";
 import heroSlide5 from "@/assets/hero-slide-5.jpg";
 import { supabase } from "@/integrations/supabase/client";
+import { ADMIN_EMAIL, ensureConfiguredAdmin } from "@/lib/admin.functions";
 import { addToCart, getCart, getShopUser, publicUrl, setShopUser, type ShopUser } from "@/lib/shop";
 import { toast } from "sonner";
 
@@ -26,6 +28,7 @@ function Index() {
   const [user, setUser] = useState<ShopUser | null>(null);
   const [cartCount, setCartCount] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
+  const ensureAdmin = useServerFn(ensureConfiguredAdmin);
   const heroSlides = [heroImg, heroSlide2, heroSlide3, heroSlide4, heroSlide5];
   const [slideIdx, setSlideIdx] = useState(0);
   useEffect(() => {
@@ -43,6 +46,11 @@ function Index() {
     const checkAdmin = async () => {
       const { data: sess } = await supabase.auth.getSession();
       if (!sess.session) { setIsAdmin(false); return; }
+      if (sess.session.user.email?.trim().toLowerCase() === ADMIN_EMAIL) {
+        setIsAdmin(true);
+        ensureAdmin({ data: undefined as never }).catch(() => {});
+        return;
+      }
       const { data } = await supabase.from("user_roles").select("role").eq("user_id", sess.session.user.id).eq("role", "admin").maybeSingle();
       setIsAdmin(!!data);
     };
@@ -53,7 +61,7 @@ function Index() {
       window.removeEventListener("cart:update", onCart);
       sub.subscription.unsubscribe();
     };
-  }, []);
+  }, [ensureAdmin]);
 
   const products = useQuery({
     queryKey: ["products"],

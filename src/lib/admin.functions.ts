@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const ADMIN_EMAIL = "rafiuzzamansourov@gmail.com";
+export const ADMIN_EMAIL = "rafiuzzamansourov@gmail.com";
 const ADMIN_PASSWORD = "hearifyy@business.com";
 
 // Idempotently creates the hardcoded admin account and grants the admin role.
@@ -57,6 +57,26 @@ export const claimFirstAdmin = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin
       .from("user_roles")
       .insert({ user_id: context.userId, role: "admin" });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+// Ensures the configured owner account always has admin access after signing in.
+// The caller must be authenticated as the configured admin email.
+export const ensureConfiguredAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: authUser, error: userErr } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    if (userErr) throw new Error(userErr.message);
+
+    const email = authUser.user?.email?.trim().toLowerCase();
+    if (email !== ADMIN_EMAIL) throw new Error("Only the configured admin account can access this panel");
+
+    const { error } = await supabaseAdmin
+      .from("user_roles")
+      .upsert({ user_id: context.userId, role: "admin" }, { onConflict: "user_id,role" });
     if (error) throw new Error(error.message);
     return { ok: true };
   });
