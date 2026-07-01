@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { publicUrl } from "@/lib/shop";
-import { claimFirstAdmin, seedAdminAccount } from "@/lib/admin.functions";
+import { ADMIN_EMAIL, claimFirstAdmin, ensureConfiguredAdmin, seedAdminAccount } from "@/lib/admin.functions";
 import { toast } from "sonner";
 import type { Session } from "@supabase/supabase-js";
 
@@ -81,16 +81,20 @@ function AdminLogin() {
 function AdminDashboard({ session }: { session: Session }) {
   const [tab, setTab] = useState<"products" | "reels" | "orders" | "customers">("products");
   const claim = useServerFn(claimFirstAdmin);
+  const ensureAdmin = useServerFn(ensureConfiguredAdmin);
 
   const roleQ = useQuery({
     queryKey: ["my-role", session.user.id],
     queryFn: async () => {
+      if (session.user.email?.trim().toLowerCase() === ADMIN_EMAIL) {
+        await ensureAdmin({ data: undefined as never }).catch(() => {});
+      }
       const { data } = await supabase.from("user_roles").select("role").eq("user_id", session.user.id);
       return data ?? [];
     },
   });
 
-  const isAdmin = (roleQ.data ?? []).some((r) => r.role === "admin");
+  const isAdmin = session.user.email?.trim().toLowerCase() === ADMIN_EMAIL || (roleQ.data ?? []).some((r) => r.role === "admin");
 
   async function logout() {
     await supabase.auth.signOut();

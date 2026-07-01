@@ -2,12 +2,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { setShopUser } from "@/lib/shop";
-import { seedAdminAccount } from "@/lib/admin.functions";
+import { ADMIN_EMAIL, ensureConfiguredAdmin, seedAdminAccount } from "@/lib/admin.functions";
 import { shopLogin } from "@/lib/shop-auth.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-
-const ADMIN_EMAIL = "rafiuzzamansourov@gmail.com";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -19,6 +17,7 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const nav = useNavigate();
   const seedAdmin = useServerFn(seedAdminAccount);
+  const ensureAdmin = useServerFn(ensureConfiguredAdmin);
   const [form, setForm] = useState({ email: "", password: "" });
   const [busy, setBusy] = useState(false);
 
@@ -37,6 +36,7 @@ function LoginPage() {
           password: form.password,
         });
         if (error) throw error;
+        await ensureAdmin({ data: undefined as never });
         setShopUser(null);
         toast.success("Admin logged in");
         nav({ to: "/" });
