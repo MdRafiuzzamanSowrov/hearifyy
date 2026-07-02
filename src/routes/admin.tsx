@@ -242,14 +242,7 @@ function ProductsTab() {
         const imgs = (p.images as string[]) ?? [];
         return (
           <Card key={p.id}>
-            <div className="flex items-start justify-between">
-              <div>
-                <h3 className="font-bold">{p.name}</h3>
-                <p className="text-sm text-primary font-semibold">৳{p.price} · Stock: {p.stock}</p>
-                {p.description && <p className="mt-1 text-xs text-muted-foreground">{p.description}</p>}
-              </div>
-              <button onClick={() => del(p.id)} className="text-sm text-destructive hover:underline">Delete</button>
-            </div>
+            <ProductEditor product={p} onDelete={() => del(p.id)} />
             <div className="mt-4">
               <p className="text-xs font-medium text-muted-foreground">Images ({imgs.length}/6)</p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -270,6 +263,65 @@ function ProductsTab() {
           </Card>
         );
       })}
+    </div>
+  );
+}
+
+function ProductEditor({ product, onDelete }: { product: any; onDelete: () => void }) {
+  const qc = useQueryClient();
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState({
+    name: product.name,
+    price: String(product.price),
+    stock: String(product.stock),
+    description: product.description ?? "",
+  });
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    if (!form.name) return toast.error("Name required");
+    setBusy(true);
+    const { error } = await supabase.from("products").update({
+      name: form.name,
+      price: Number(form.price) || 0,
+      stock: Number(form.stock) || 0,
+      description: form.description || null,
+    }).eq("id", product.id);
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("Product updated");
+    setEditing(false);
+    qc.invalidateQueries({ queryKey: ["admin-products"] });
+  }
+
+  if (!editing) {
+    return (
+      <div className="flex items-start justify-between">
+        <div>
+          <h3 className="font-bold">{product.name}</h3>
+          <p className="text-sm font-semibold text-primary">৳{product.price} · Stock: {product.stock}</p>
+          {product.description && <p className="mt-1 text-xs text-muted-foreground">{product.description}</p>}
+        </div>
+        <div className="flex flex-col items-end gap-1">
+          <button onClick={() => setEditing(true)} className="text-sm text-primary hover:underline">Edit</button>
+          <button onClick={onDelete} className="text-sm text-destructive hover:underline">Delete</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Name" className={inputCls} />
+      <input value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Price" type="number" className={inputCls} />
+      <input value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} placeholder="Stock" type="number" className={inputCls} />
+      <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description" rows={2} className={`${inputCls} sm:col-span-2`} />
+      <div className="flex gap-2 sm:col-span-2">
+        <button onClick={save} disabled={busy} className="rounded-full bg-[image:var(--gradient-primary)] px-5 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+          {busy ? "Saving..." : "Save changes"}
+        </button>
+        <button onClick={() => setEditing(false)} className="rounded-full border border-border px-5 py-2 text-sm">Cancel</button>
+      </div>
     </div>
   );
 }
