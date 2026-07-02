@@ -19,6 +19,7 @@ function LoginPage() {
   const seedAdmin = useServerFn(seedAdminAccount);
   const ensureAdmin = useServerFn(ensureConfiguredAdmin);
   const [form, setForm] = useState({ email: "", password: "" });
+  const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
@@ -75,12 +76,17 @@ function LoginPage() {
           </label>
           <label className="block">
             <span className="text-sm font-medium text-foreground">Password</span>
-            <input
-              type="password"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              className="mt-1 w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm outline-none ring-primary/30 focus:ring-2"
-            />
+            <div className="relative mt-1">
+              <input
+                type={showPw ? "text" : "password"}
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                className="w-full rounded-xl border border-input bg-background px-4 py-2.5 pr-11 text-sm outline-none ring-primary/30 focus:ring-2"
+              />
+              <button type="button" onClick={() => setShowPw((s) => !s)} aria-label={showPw ? "Hide password" : "Show password"} className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted-foreground hover:text-primary">
+                {showPw ? "🙈" : "👁️"}
+              </button>
+            </div>
           </label>
           <button
             type="submit"
