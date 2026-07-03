@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { publicUrl } from "@/lib/shop";
+import { StorageImage, StorageVideo } from "@/components/StorageImage";
 import { ADMIN_EMAIL, claimFirstAdmin, ensureConfiguredAdmin, seedAdminAccount } from "@/lib/admin.functions";
 import { toast } from "sonner";
 import type { Session } from "@supabase/supabase-js";
@@ -248,7 +248,7 @@ function ProductsTab() {
               <div className="mt-2 flex flex-wrap gap-2">
                 {imgs.map((path, i) => (
                   <div key={i} className="relative">
-                    <img src={publicUrl(path)} alt="" className="h-20 w-20 rounded-lg object-cover" />
+                    <StorageImage path={path} alt="" className="h-20 w-20 rounded-lg object-cover" fallbackClassName="h-20 w-20 rounded-lg" />
                     <button onClick={() => removeImage(p.id, imgs, i)} className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-destructive text-xs text-destructive-foreground">×</button>
                   </div>
                 ))}
