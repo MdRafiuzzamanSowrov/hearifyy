@@ -2,7 +2,8 @@ import { createFileRoute, Link, useNavigate, useParams } from "@tanstack/react-r
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { addToCart, publicUrl } from "@/lib/shop";
+import { addToCart } from "@/lib/shop";
+import { StorageImage } from "@/components/StorageImage";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/product/$id")({
@@ -25,12 +26,21 @@ function ProductPage() {
     },
   });
 
+  const others = useQuery({
+    queryKey: ["products-others", id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("products").select("*").neq("id", id).order("created_at", { ascending: false }).limit(4);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
   const p = q.data;
-  const images = ((p?.images as string[]) ?? []).map(publicUrl);
+  const imagePaths = ((p?.images as string[]) ?? []);
 
   function handleAdd(navigate: boolean) {
     if (!p) return;
-    addToCart({ id: p.id, name: p.name, price: Number(p.price), image: images[0] }, qty);
+    addToCart({ id: p.id, name: p.name, price: Number(p.price), image: imagePaths[0] }, qty);
     if (navigate) {
       nav({ to: "/cart" });
     } else {
@@ -40,7 +50,7 @@ function ProductPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border/60 px-6 py-4">
+      <header className="border-b border-border/60 bg-background/70 px-6 py-4 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <div className="flex items-center gap-3">
             <button onClick={() => history.back()} className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground">← Back</button>
@@ -57,17 +67,13 @@ function ProductPage() {
           <div className="grid gap-10 md:grid-cols-2">
             <div>
               <div className="aspect-square w-full overflow-hidden rounded-3xl bg-muted">
-                {images[activeImg] ? (
-                  <img src={images[activeImg]} alt={p.name} className="h-full w-full object-cover" />
-                ) : (
-                  <div className="grid h-full w-full place-items-center text-muted-foreground">No image</div>
-                )}
+                <StorageImage path={imagePaths[activeImg]} alt={p.name} className="h-full w-full object-cover" fallbackClassName="h-full w-full" />
               </div>
-              {images.length > 1 && (
+              {imagePaths.length > 1 && (
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {images.map((src, i) => (
+                  {imagePaths.map((path, i) => (
                     <button key={i} onClick={() => setActiveImg(i)} className={`h-20 w-20 overflow-hidden rounded-xl border-2 ${i === activeImg ? "border-primary" : "border-transparent"}`}>
-                      <img src={src} alt="" className="h-full w-full object-cover" />
+                      <StorageImage path={path} alt="" className="h-full w-full object-cover" fallbackClassName="h-full w-full" />
                     </button>
                   ))}
                 </div>
@@ -112,8 +118,72 @@ function ProductPage() {
                   Buy Now
                 </button>
               </div>
+
+              <div className="mt-4 flex flex-wrap gap-3">
+                <a
+                  href={`https://wa.me/8801345354387?text=${encodeURIComponent(`Hi, I'm interested in ${p.name}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[oklch(0.72_0.16_155)] px-5 py-3 text-sm font-semibold text-white shadow-[var(--shadow-soft)]"
+                >
+                  💬 WhatsApp
+                </a>
+                <a
+                  href="https://www.facebook.com/profile.php?id=61590664724632"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-full bg-primary/15 px-5 py-3 text-sm font-semibold text-primary hover:bg-primary/25"
+                >
+                  📘 Facebook
+                </a>
+              </div>
+
+              <div className="mt-6 rounded-2xl border border-border/60 bg-card p-5">
+                <h3 className="flex items-center gap-2 font-bold text-foreground">👑 Premium Quality Guaranteed</h3>
+                <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+                  <li>Carefully Packaged with Care</li>
+                  <li>100% Authentic Products</li>
+                  <li>7-day easy return policy</li>
+                </ul>
+              </div>
+
+              <div className="mt-4 rounded-2xl border border-border/60 bg-card p-5">
+                <h3 className="flex items-center gap-2 font-bold text-foreground">🚚 Shipping Information</h3>
+                <div className="mt-2 space-y-1 text-sm">
+                  <div className="flex items-center justify-between"><span className="text-muted-foreground">Inside Dhaka</span><span className="font-semibold text-primary">৳70</span></div>
+                  <div className="flex items-center justify-between"><span className="text-muted-foreground">Outside Dhaka</span><span className="font-semibold text-primary">৳150</span></div>
+                </div>
+              </div>
             </div>
           </div>
+        )}
+
+        {others.data && others.data.length > 0 && (
+          <section className="mt-16">
+            <h2 className="mb-6 flex items-center gap-3 text-2xl font-bold text-foreground">
+              <span className="h-[3px] w-10 rounded-full bg-primary" />
+              You May Also Love
+            </h2>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {others.data.map((op) => {
+                const opImg = ((op.images as string[]) ?? [])[0] ?? "";
+                return (
+                  <Link
+                    key={op.id}
+                    to="/product/$id"
+                    params={{ id: op.id }}
+                    className="overflow-hidden rounded-3xl border border-border/60 bg-card shadow-[var(--shadow-card)] transition-transform hover:-translate-y-1"
+                  >
+                    <StorageImage path={opImg} alt={op.name} className="aspect-square w-full object-cover" fallbackClassName="aspect-square w-full" />
+                    <div className="p-4">
+                      <p className="truncate text-sm font-semibold text-card-foreground">{op.name}</p>
+                      <p className="mt-1 text-lg font-bold text-primary">৳{op.price}</p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
         )}
       </div>
     </div>

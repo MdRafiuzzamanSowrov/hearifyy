@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { shopSignup } from "@/lib/shop-auth.functions";
 import { toast } from "sonner";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
@@ -15,11 +16,9 @@ function SignupPage() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "" });
   const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [step, setStep] = useState<"details" | "otp">("details");
-  const [otpSent, setOtpSent] = useState("");
-  const [otpInput, setOtpInput] = useState("");
+  const [openSuccess, setOpenSuccess] = useState(false);
 
-  function sendOtp(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.name || !form.email || !form.phone || !form.password) {
       toast.error("Name, email, phone & password are all required");
@@ -29,38 +28,19 @@ function SignupPage() {
       toast.error("Password must be at least 6 characters");
       return;
     }
-    if (!/^\+?\d[\d\s-]{5,}$/.test(form.phone.trim())) {
-      toast.error("Enter a valid phone number");
-      return;
-    }
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    setOtpSent(code);
-    setStep("otp");
-    toast.success(`Demo OTP sent to ${form.phone}: ${code}`, { duration: 15000 });
-  }
-
-  async function verifyAndSignup(e: React.FormEvent) {
-    e.preventDefault();
-    if (otpInput.trim() !== otpSent) {
-      toast.error("Invalid OTP code");
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
+      toast.error("Enter a valid email address");
       return;
     }
     setBusy(true);
     try {
       await shopSignup({ data: { name: form.name, email: form.email, phone: form.phone, password: form.password } });
-      toast.success("Registration complete! Please login.");
-      nav({ to: "/login" });
+      setOpenSuccess(true);
     } catch (err: any) {
       toast.error(err?.message || "Sign up failed");
     } finally {
       setBusy(false);
     }
-  }
-
-  function resendOtp() {
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    setOtpSent(code);
-    toast.success(`New demo OTP: ${code}`, { duration: 15000 });
   }
 
   return (
@@ -71,60 +51,45 @@ function SignupPage() {
           <button onClick={() => history.back()} className="text-xs text-muted-foreground hover:text-primary">← Back</button>
         </div>
 
-        {step === "details" ? (
-          <>
-            <h1 className="mt-6 text-2xl font-bold">Create your account</h1>
-            <p className="mt-1 text-sm text-muted-foreground">We'll send an OTP to your phone to verify.</p>
-            <form onSubmit={sendOtp} className="mt-6 space-y-4">
-              <Field label="Full name *" value={form.name} onChange={(v) => setForm({ ...form, name: v })} />
-              <Field label="Email *" type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} />
-              <Field label="Phone * (e.g. +8801XXXXXXXXX)" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} />
-              <PasswordField label="Password * (min 6 chars)" value={form.password} onChange={(v) => setForm({ ...form, password: v })} show={showPw} onToggle={() => setShowPw((s) => !s)} />
-              <button
-                type="submit"
-                className="w-full rounded-full bg-[image:var(--gradient-primary)] px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-[1.02]"
-              >
-                Send OTP
-              </button>
-            </form>
-          </>
-        ) : (
-          <>
-            <h1 className="mt-6 text-2xl font-bold">Verify your phone</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Enter the 6-digit code sent to {form.phone}.</p>
-            <div className="mt-3 rounded-lg border border-yellow-300 bg-yellow-50 p-3 text-xs text-yellow-900">
-              ⚠️ Demo mode: real SMS delivery needs a paid provider (like Twilio). The OTP is shown in the toast above for testing.
-            </div>
-            <form onSubmit={verifyAndSignup} className="mt-6 space-y-4">
-              <label className="block">
-                <span className="text-sm font-medium text-foreground">6-digit OTP *</span>
-                <input
-                  inputMode="numeric"
-                  maxLength={6}
-                  value={otpInput}
-                  onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ""))}
-                  className="mt-1 w-full rounded-xl border border-input bg-background px-4 py-2.5 text-center text-lg tracking-[0.5em] outline-none ring-primary/30 focus:ring-2"
-                />
-              </label>
-              <button
-                type="submit"
-                disabled={busy}
-                className="w-full rounded-full bg-[image:var(--gradient-primary)] px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-soft)] disabled:opacity-50"
-              >
-                {busy ? "Verifying..." : "Verify & Create Account"}
-              </button>
-              <div className="flex items-center justify-between text-xs">
-                <button type="button" onClick={() => setStep("details")} className="text-muted-foreground hover:text-primary">← Edit details</button>
-                <button type="button" onClick={resendOtp} className="text-primary hover:underline">Resend OTP</button>
-              </div>
-            </form>
-          </>
-        )}
+        <h1 className="mt-6 text-2xl font-bold">Create your account</h1>
+        <p className="mt-1 text-sm text-muted-foreground">A verification link will be sent to your email after registration.</p>
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          <Field label="Full name *" value={form.name} onChange={(v) => setForm({ ...form, name: v })} />
+          <Field label="Email *" type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} />
+          <Field label="Phone * (e.g. +8801XXXXXXXXX)" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} />
+          <PasswordField label="Password * (min 6 chars)" value={form.password} onChange={(v) => setForm({ ...form, password: v })} show={showPw} onToggle={() => setShowPw((s) => !s)} />
+          <button
+            type="submit"
+            disabled={busy}
+            className="w-full rounded-full bg-[image:var(--gradient-primary)] px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-[1.02] disabled:opacity-50"
+          >
+            {busy ? "Creating..." : "Create Account"}
+          </button>
+        </form>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
           Already have an account? <Link to="/login" className="text-primary hover:underline">Login</Link>
         </p>
       </div>
+
+      <Dialog open={openSuccess} onOpenChange={(o) => { if (!o) nav({ to: "/login" }); setOpenSuccess(o); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Registration complete 🎉</DialogTitle>
+            <DialogDescription>
+              Please verify your email address. A verification link has been sent to <span className="font-semibold text-foreground">{form.email}</span>. After verifying, you can log in.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button
+              onClick={() => { setOpenSuccess(false); nav({ to: "/login" }); }}
+              className="w-full rounded-full bg-[image:var(--gradient-primary)] px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-soft)]"
+            >
+              Continue to Login
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

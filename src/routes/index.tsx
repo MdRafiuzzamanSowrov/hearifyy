@@ -10,7 +10,8 @@ import heroSlide4 from "@/assets/hero-slide-4.jpg";
 import heroSlide5 from "@/assets/hero-slide-5.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { ADMIN_EMAIL, ensureConfiguredAdmin } from "@/lib/admin.functions";
-import { addToCart, getCart, getShopUser, publicUrl, setShopUser, type ShopUser } from "@/lib/shop";
+import { addToCart, getCart, getShopUser, setShopUser, type ShopUser } from "@/lib/shop";
+import { StorageImage, StorageVideo } from "@/components/StorageImage";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/")({
@@ -252,9 +253,9 @@ function Index() {
               {(reels.data ?? []).map((r) => (
                 <div key={r.id} className="group relative aspect-[9/14] overflow-hidden rounded-3xl bg-card shadow-[var(--shadow-card)]">
                   {r.media_type === "video" ? (
-                    <video src={publicUrl(r.media_url)} controls className="h-full w-full object-cover" />
+                    <StorageVideo path={r.media_url} controls className="h-full w-full object-cover" />
                   ) : (
-                    <img src={publicUrl(r.media_url)} alt={r.title ?? ""} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    <StorageImage path={r.media_url} alt={r.title ?? ""} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" fallbackClassName="h-full w-full" />
                   )}
                   {r.title && (
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-foreground/70 to-transparent p-4 text-sm font-semibold text-background">
@@ -281,18 +282,14 @@ function Index() {
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {(products.data ?? []).map((p) => {
               const images = (p.images as string[]) ?? [];
-              const img = images[0] ? publicUrl(images[0]) : "";
+              const imgPath = images[0] ?? "";
               return (
                 <article
                   key={p.id}
                   className="overflow-hidden rounded-3xl border border-border/60 bg-card shadow-[var(--shadow-card)] transition-transform hover:-translate-y-1"
                 >
                   <Link to="/product/$id" params={{ id: p.id }} className="block">
-                    {img ? (
-                      <img src={img} alt={p.name} loading="lazy" className="aspect-square w-full object-cover" />
-                    ) : (
-                      <div className="grid aspect-square w-full place-items-center bg-muted text-muted-foreground">No image</div>
-                    )}
+                    <StorageImage path={imgPath} alt={p.name} loading="lazy" className="aspect-square w-full object-cover" fallbackClassName="aspect-square w-full" />
                   </Link>
                   <div className="p-5">
                     <Link to="/product/$id" params={{ id: p.id }} className="text-base font-semibold text-card-foreground hover:text-primary">{p.name}</Link>
@@ -302,7 +299,7 @@ function Index() {
                       <button
                         disabled={p.stock <= 0}
                         onClick={() => {
-                          addToCart({ id: p.id, name: p.name, price: Number(p.price), image: img });
+                          addToCart({ id: p.id, name: p.name, price: Number(p.price), image: imgPath });
                           toast.success("Added to cart");
                         }}
                         className="rounded-full border border-primary/40 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
@@ -319,7 +316,7 @@ function Index() {
                       <button
                         disabled={p.stock <= 0}
                         onClick={() => {
-                          addToCart({ id: p.id, name: p.name, price: Number(p.price), image: img });
+                          addToCart({ id: p.id, name: p.name, price: Number(p.price), image: imgPath });
                           nav({ to: "/cart" });
                         }}
                         className="col-span-2 rounded-full bg-[image:var(--gradient-primary)] px-3 py-2 text-xs font-semibold text-primary-foreground shadow-[var(--shadow-soft)] disabled:cursor-not-allowed disabled:opacity-50"

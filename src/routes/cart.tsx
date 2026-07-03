@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { clearCart, getCart, getShopUser, setCart, type CartItem } from "@/lib/shop";
 import { toast } from "sonner";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { StorageImage } from "@/components/StorageImage";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -16,6 +18,7 @@ function CartPage() {
   const [items, setItems] = useState<CartItem[]>([]);
   const [form, setForm] = useState({ name: "", phone: "", address: "", note: "" });
   const [busy, setBusy] = useState(false);
+  const [placed, setPlaced] = useState(false);
 
   useEffect(() => {
     setItems(getCart());
@@ -56,8 +59,8 @@ function CartPage() {
     setBusy(false);
     if (error) return toast.error(error.message);
     clearCart();
-    toast.success("Order placed! We'll contact you soon.");
-    nav({ to: "/" });
+    setItems([]);
+    setPlaced(true);
   }
 
   return (
@@ -83,11 +86,7 @@ function CartPage() {
             <ul className="space-y-3">
               {items.map((i) => (
                 <li key={i.id} className="flex items-center gap-4 rounded-2xl border border-border/60 bg-card p-4">
-                  {i.image ? (
-                    <img src={i.image} alt={i.name} className="h-16 w-16 rounded-lg object-cover" />
-                  ) : (
-                    <div className="h-16 w-16 rounded-lg bg-muted" />
-                  )}
+                  <StorageImage path={i.image} alt={i.name} className="h-16 w-16 rounded-lg object-cover" fallbackClassName="h-16 w-16 rounded-lg" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{i.name}</p>
                     <p className="text-sm text-primary">৳{i.price}</p>
@@ -133,6 +132,25 @@ function CartPage() {
           </form>
         </aside>
       </div>
+
+      <Dialog open={placed} onOpenChange={(o) => { if (!o) nav({ to: "/" }); setPlaced(o); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Order placed successfully 🎉</DialogTitle>
+            <DialogDescription>
+              Thanks for your order! Our team will contact you shortly to confirm delivery. You can track its status in your Profile.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex flex-col gap-2 sm:flex-row">
+            <button onClick={() => { setPlaced(false); nav({ to: "/profile" }); }} className="w-full rounded-full border border-primary/40 px-6 py-3 text-sm font-semibold text-primary hover:bg-primary/10">
+              View My Orders
+            </button>
+            <button onClick={() => { setPlaced(false); nav({ to: "/" }); }} className="w-full rounded-full bg-[image:var(--gradient-primary)] px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-soft)]">
+              Continue Shopping
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
