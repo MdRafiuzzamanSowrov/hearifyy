@@ -447,7 +447,7 @@ function OrdersTab() {
                 <ul className="mt-2 space-y-2">
                   {items.map((it, i) => (
                     <li key={i} className="flex items-center gap-3 rounded-lg border border-border p-2">
-                      {it.image && <img src={it.image} alt={it.name} className="h-12 w-12 rounded object-cover" />}
+                      {it.image && <StorageImage path={it.image} alt={it.name} className="h-12 w-12 rounded object-cover" fallbackClassName="h-12 w-12 rounded" />}
                       <div className="flex-1">
                         <p className="text-sm font-medium">{it.name}</p>
                         <p className="text-xs text-muted-foreground">৳{it.price} × {it.qty}</p>
