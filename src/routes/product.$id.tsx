@@ -150,8 +150,8 @@ function ProductPage() {
               <div className="mt-4 rounded-2xl border border-border/60 bg-card p-5">
                 <h3 className="flex items-center gap-2 font-bold text-foreground">🚚 Shipping Information</h3>
                 <div className="mt-2 space-y-1 text-sm">
-                  <div className="flex items-center justify-between"><span className="text-muted-foreground">Inside Dhaka</span><span className="font-semibold text-primary">৳70</span></div>
                   <div className="flex items-center justify-between"><span className="text-muted-foreground">Inside Dhaka</span><span className="font-semibold text-primary">৳60</span></div>
+                  <div className="flex items-center justify-between"><span className="text-muted-foreground">Outside Dhaka</span><span className="font-semibold text-primary">৳120</span></div>
                 </div>
               </div>
             </div>
