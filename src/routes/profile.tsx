@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getShopUser, setShopUser, type ShopUser } from "@/lib/shop";
 import { getMyOrders, updateShopAvatar, updateShopProfile } from "@/lib/profile.functions";
 import { toast } from "sonner";
+import { StorageImage } from "@/components/StorageImage";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({ meta: [{ title: "My Profile — Hearify" }, { name: "robots", content: "noindex" }] }),
@@ -191,7 +192,7 @@ function ProfilePage() {
                   <div className="mt-4 space-y-2 border-t border-border pt-3">
                     {items.map((it, i) => (
                       <div key={i} className="flex items-center gap-3 text-sm">
-                        {it.image && <img src={it.image} alt={it.name} className="h-10 w-10 rounded object-cover" />}
+                        {it.image && <StorageImage path={it.image} alt={it.name} className="h-10 w-10 rounded object-cover" fallbackClassName="h-10 w-10 rounded" />}
                         <span className="flex-1">{it.name} <span className="text-muted-foreground">× {it.qty}</span></span>
                         <span className="font-semibold">৳{it.price * it.qty}</span>
                       </div>

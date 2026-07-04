@@ -118,6 +118,12 @@ function CartPage() {
                 className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
               />
             </label>
+            <div className="rounded-xl border border-border/60 bg-background/60 p-3 text-sm">
+              <p className="mb-1 flex items-center gap-2 font-semibold">🚚 Shipping Charges</p>
+              <div className="flex items-center justify-between text-muted-foreground"><span>Inside Dhaka</span><span className="font-semibold text-primary">৳60</span></div>
+              <div className="flex items-center justify-between text-muted-foreground"><span>Outside Dhaka</span><span className="font-semibold text-primary">৳120</span></div>
+              <p className="mt-1 text-xs text-muted-foreground">Delivery fee is collected on delivery.</p>
+            </div>
             <div className="flex items-center justify-between border-t border-border pt-3">
               <span className="font-semibold">Total</span>
               <span className="text-xl font-bold text-primary">৳{total}</span>

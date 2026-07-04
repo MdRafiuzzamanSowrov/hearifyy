@@ -6,10 +6,40 @@ type Props = React.ImgHTMLAttributes<HTMLImageElement> & {
   fallbackClassName?: string;
 };
 
+// In-memory cache for signed URLs so repeated renders don't refetch.
+const urlCache = new Map<string, { url: string; expires: number }>();
+const inflight = new Map<string, Promise<string>>();
+const TTL_MS = 55 * 60 * 1000; // 55 minutes (signed URL is 1h)
+
+function getSignedUrl(path: string): Promise<string> {
+  const cached = urlCache.get(path);
+  if (cached && cached.expires > Date.now()) return Promise.resolve(cached.url);
+  const existing = inflight.get(path);
+  if (existing) return existing;
+  const p = supabase.storage
+    .from("shop-media")
+    .createSignedUrl(path, 3600)
+    .then(({ data }) => {
+      const url = data?.signedUrl ?? "";
+      if (url) urlCache.set(path, { url, expires: Date.now() + TTL_MS });
+      inflight.delete(path);
+      return url;
+    })
+    .catch(() => {
+      inflight.delete(path);
+      return "";
+    });
+  inflight.set(path, p);
+  return p;
+}
+
 // Resolves a Supabase Storage path to a signed URL (bucket is private).
 // Accepts data: / http(s) URLs unchanged.
 export function StorageImage({ path, alt = "", className, fallbackClassName, ...rest }: Props) {
-  const [src, setSrc] = useState<string>("");
+  const initial = path && !path.startsWith("http") && !path.startsWith("data:") && !path.startsWith("blob:")
+    ? (urlCache.get(path)?.url ?? "")
+    : (path ?? "");
+  const [src, setSrc] = useState<string>(initial);
   useEffect(() => {
     let alive = true;
     if (!path) { setSrc(""); return; }
@@ -17,13 +47,9 @@ export function StorageImage({ path, alt = "", className, fallbackClassName, ...
       setSrc(path);
       return;
     }
-    supabase.storage
-      .from("shop-media")
-      .createSignedUrl(path, 3600)
-      .then(({ data }) => {
-        if (alive && data?.signedUrl) setSrc(data.signedUrl);
-      })
-      .catch(() => {});
+    getSignedUrl(path).then((url) => {
+      if (alive && url) setSrc(url);
+    });
     return () => {
       alive = false;
     };
@@ -36,18 +62,17 @@ export function StorageImage({ path, alt = "", className, fallbackClassName, ...
       </div>
     );
   }
-  return <img src={src} alt={alt} className={className} {...rest} />;
+  return <img src={src} alt={alt} loading="lazy" decoding="async" className={className} {...rest} />;
 }
 
 export function StorageVideo({ path, className, ...rest }: React.VideoHTMLAttributes<HTMLVideoElement> & { path?: string | null }) {
-  const [src, setSrc] = useState<string>("");
+  const initial = path && !path.startsWith("http") ? (urlCache.get(path)?.url ?? "") : (path ?? "");
+  const [src, setSrc] = useState<string>(initial);
   useEffect(() => {
     let alive = true;
     if (!path) return;
     if (path.startsWith("http")) { setSrc(path); return; }
-    supabase.storage.from("shop-media").createSignedUrl(path, 3600).then(({ data }) => {
-      if (alive && data?.signedUrl) setSrc(data.signedUrl);
-    });
+    getSignedUrl(path).then((url) => { if (alive && url) setSrc(url); });
     return () => { alive = false; };
   }, [path]);
   if (!src) return <div className={`grid place-items-center bg-muted text-xs text-muted-foreground ${className ?? ""}`}>Loading...</div>;
