@@ -256,7 +256,14 @@ function Index() {
           {reels.data && reels.data.length === 0 ? (
             <p className="text-muted-foreground">No reels yet. Add some from the admin panel.</p>
           ) : (
-            <Carousel opts={{ align: "start", loop: false }} className="px-10">
+            <Carousel
+              opts={{
+                align: "center",
+                loop: false,
+                startIndex: Math.floor((reels.data?.length ?? 0) / 2),
+              }}
+              className="px-10"
+            >
               <CarouselContent className="-ml-4">
                 {(reels.data ?? []).map((r) => (
                   <CarouselItem key={r.id} className="pl-4 basis-4/5 sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
