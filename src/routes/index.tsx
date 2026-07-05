@@ -260,7 +260,7 @@ function Index() {
               opts={{
                 align: "center",
                 loop: false,
-                startIndex: Math.floor((reels.data.length) / 2),
+                startIndex: Math.floor((reels.data?.length ?? 0) / 2),
               }}
               className="px-10"
             >
