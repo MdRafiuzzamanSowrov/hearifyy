@@ -12,6 +12,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { ADMIN_EMAIL, ensureConfiguredAdmin } from "@/lib/admin.functions";
 import { addToCart, getCart, getShopUser, setShopUser, type ShopUser } from "@/lib/shop";
 import { StorageImage, StorageVideo } from "@/components/StorageImage";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/")({
