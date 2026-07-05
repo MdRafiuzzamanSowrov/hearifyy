@@ -256,22 +256,28 @@ function Index() {
           {reels.data && reels.data.length === 0 ? (
             <p className="text-muted-foreground">No reels yet. Add some from the admin panel.</p>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {(reels.data ?? []).map((r) => (
-                <div key={r.id} className="group relative aspect-[9/14] overflow-hidden rounded-3xl bg-card shadow-[var(--shadow-card)]">
-                  {r.media_type === "video" ? (
-                    <StorageVideo path={r.media_url} controls className="h-full w-full object-cover" />
-                  ) : (
-                    <StorageImage path={r.media_url} alt={r.title ?? ""} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" fallbackClassName="h-full w-full" />
-                  )}
-                  {r.title && (
-                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-foreground/70 to-transparent p-4 text-sm font-semibold text-background">
-                      {r.title}
+            <Carousel opts={{ align: "start", loop: false }} className="px-10">
+              <CarouselContent className="-ml-4">
+                {(reels.data ?? []).map((r) => (
+                  <CarouselItem key={r.id} className="pl-4 basis-4/5 sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
+                    <div className="group relative aspect-[9/16] overflow-hidden rounded-3xl bg-card shadow-[var(--shadow-card)]">
+                      {r.media_type === "video" ? (
+                        <StorageVideo path={r.media_url} controls className="h-full w-full object-cover" />
+                      ) : (
+                        <StorageImage path={r.media_url} alt={r.title ?? ""} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" fallbackClassName="h-full w-full" />
+                      )}
+                      {r.title && (
+                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-foreground/70 to-transparent p-4 text-sm font-semibold text-background">
+                          {r.title}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              ))}
-            </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="left-0" />
+              <CarouselNext className="right-0" />
+            </Carousel>
           )}
         </div>
       </section>
