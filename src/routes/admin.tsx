@@ -279,6 +279,7 @@ function ProductEditor({ product, onDelete }: { product: any; onDelete: () => vo
     price: String(product.price),
     stock: String(product.stock),
     description: product.description ?? "",
+    category: product.category ?? "",
   });
   const [busy, setBusy] = useState(false);
 
@@ -290,6 +291,8 @@ function ProductEditor({ product, onDelete }: { product: any; onDelete: () => vo
       price: Number(form.price) || 0,
       stock: Number(form.stock) || 0,
       description: form.description || null,
+      category: form.category || null,
+
     }).eq("id", product.id);
     setBusy(false);
     if (error) return toast.error(error.message);
