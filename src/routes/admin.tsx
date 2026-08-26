@@ -233,6 +233,8 @@ function ProductsTab() {
           <input placeholder="Product name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} />
           <input placeholder="Price (৳)" type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className={inputCls} />
           <input placeholder="Stock" type="number" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} className={inputCls} />
+          <input placeholder="Category (e.g. Wireless, Earbuds)" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={inputCls} />
+
           <textarea placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className={`${inputCls} sm:col-span-2`} rows={2} />
           <button disabled={busy} className="rounded-full bg-[image:var(--gradient-primary)] px-6 py-2.5 text-sm font-semibold text-primary-foreground sm:col-span-2 disabled:opacity-50">
             {busy ? "Adding..." : "Add Product"}
