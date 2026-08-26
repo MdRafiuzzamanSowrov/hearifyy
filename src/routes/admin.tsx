@@ -306,7 +306,7 @@ function ProductEditor({ product, onDelete }: { product: any; onDelete: () => vo
       <div className="flex items-start justify-between">
         <div>
           <h3 className="font-bold">{product.name}</h3>
-          <p className="text-sm font-semibold text-primary">৳{product.price} · Stock: {product.stock}</p>
+          <p className="text-sm font-semibold text-primary">৳{product.price} · Stock: {product.stock}{product.category ? ` · ${product.category}` : ""}</p>
           {product.description && <p className="mt-1 text-xs text-muted-foreground">{product.description}</p>}
         </div>
         <div className="flex flex-col items-end gap-1">
