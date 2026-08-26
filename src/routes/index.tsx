@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import heroImg from "@/assets/hero-headphones.jpg";
 import heroSlide2 from "@/assets/hero-slide-2.jpg";
 import heroSlide3 from "@/assets/hero-slide-3.jpg";
@@ -569,5 +569,33 @@ function PlayIcon() {
     <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
       <path d="M8 5v14l11-7z" />
     </svg>
+  );
+}
+
+function ProductStrip({ products, duration }: { products: any[]; duration: number }) {
+  if (!products.length) return null;
+  const items = products.length < 4 ? [...products, ...products, ...products] : products;
+  return (
+    <div className="hearify-marquee overflow-hidden">
+      <div className="hearify-marquee-track" style={{ animationDuration: `${duration}s` }}>
+        {[...items, ...items].map((p, i) => {
+          const img = ((p.images as string[]) ?? [])[0] ?? "";
+          return (
+            <Link
+              key={`${p.id}-${i}`}
+              to="/product/$id"
+              params={{ id: p.id }}
+              className="mr-4 flex w-72 shrink-0 items-center gap-3 overflow-hidden rounded-2xl border border-border/60 bg-card p-3 shadow-[var(--shadow-card)]"
+            >
+              <StorageImage path={img} alt={p.name} className="h-20 w-20 shrink-0 rounded-xl object-cover" fallbackClassName="h-20 w-20 shrink-0 rounded-xl" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-card-foreground">{p.name}</p>
+                <p className="mt-1 text-base font-bold text-primary">৳{p.price}</p>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </div>
   );
 }
