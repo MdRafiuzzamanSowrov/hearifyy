@@ -178,7 +178,7 @@ function ProductsTab() {
       return data;
     },
   });
-  const [form, setForm] = useState({ name: "", price: "", stock: "", description: "" });
+  const [form, setForm] = useState({ name: "", price: "", stock: "", description: "", category: "" });
   const [busy, setBusy] = useState(false);
 
   async function add(e: React.FormEvent) {
@@ -190,11 +190,13 @@ function ProductsTab() {
       price: Number(form.price) || 0,
       stock: Number(form.stock) || 0,
       description: form.description || null,
+      category: form.category || null,
       images: [],
     });
     setBusy(false);
     if (error) return toast.error(error.message);
-    setForm({ name: "", price: "", stock: "", description: "" });
+    setForm({ name: "", price: "", stock: "", description: "", category: "" });
+
     toast.success("Product added");
     qc.invalidateQueries({ queryKey: ["admin-products"] });
   }
