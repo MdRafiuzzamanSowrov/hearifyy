@@ -247,7 +247,56 @@ function Index() {
         </div>
       </section>
 
+      {/* Shop by Category */}
+      <section className="py-12">
+        <div className="mx-auto grid max-w-7xl gap-6 px-6 lg:grid-cols-[260px_1fr]">
+          <aside className="h-fit overflow-hidden rounded-2xl border border-border/60 bg-card shadow-[var(--shadow-card)]">
+            <div className="border-b border-border/60 bg-primary/10 px-5 py-3 text-sm font-bold uppercase tracking-wide text-primary">
+              ☰ Shop by Category
+            </div>
+            <ul className="divide-y divide-border/50">
+              {categories.length === 0 && (
+                <li className="px-5 py-4 text-sm text-muted-foreground">No categories found</li>
+              )}
+              {categories.map((c) => (
+                <li key={c.name}>
+                  <a href="#collection" className="flex items-center justify-between px-5 py-3 text-sm font-medium text-foreground/80 hover:bg-primary/5 hover:text-primary">
+                    <span>{c.name}</span>
+                    <span className="text-xs text-muted-foreground">{c.count}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+          <div className="min-w-0">
+            <div className="hearify-marquee overflow-hidden rounded-2xl">
+              <div className="hearify-marquee-track gap-4" style={{ animationDuration: "38s" }}>
+                {[...categories, ...categories].map((c, i) => (
+                  <a
+                    key={`${c.name}-${i}`}
+                    href="#collection"
+                    className="relative h-44 w-56 shrink-0 overflow-hidden rounded-2xl shadow-[var(--shadow-card)]"
+                  >
+                    <StorageImage path={c.image} alt={c.name} className="h-full w-full object-cover" fallbackClassName="h-full w-full" />
+                    <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-md bg-foreground/70 px-3 py-1 text-xs font-bold uppercase tracking-wide text-background">
+                      {c.name}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Moving product strips */}
+      <section className="space-y-4 pb-6">
+        <ProductStrip products={stripRowA} duration={55} />
+        <ProductStrip products={stripRowB} duration={32} />
+      </section>
+
       {/* Just For You */}
+
       <section id="collection" className="py-20">
         <div className="mx-auto max-w-7xl px-6">
           <h2 className="mb-10 flex items-center gap-3 text-3xl font-bold text-foreground">
