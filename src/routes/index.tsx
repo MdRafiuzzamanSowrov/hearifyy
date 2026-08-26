@@ -99,6 +99,38 @@ function Index() {
     },
   });
 
+  const allProducts = products.data ?? [];
+
+  const categories = useMemo(() => {
+    const map = new Map<string, { name: string; count: number; image: string }>();
+    for (const p of allProducts) {
+      const name = ((p as any).category ?? "").trim();
+      if (!name) continue;
+      const img = ((p.images as string[]) ?? [])[0] ?? "";
+      const found = map.get(name.toLowerCase());
+      if (found) {
+        found.count += 1;
+        if (!found.image) found.image = img;
+      } else {
+        map.set(name.toLowerCase(), { name, count: 1, image: img });
+      }
+    }
+    return [...map.values()];
+  }, [allProducts]);
+
+  const [stripRowA, stripRowB] = useMemo(() => {
+    const shuffle = (arr: typeof allProducts) => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    return [shuffle(allProducts), shuffle(allProducts)];
+  }, [allProducts]);
+
+
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       {/* Header */}
