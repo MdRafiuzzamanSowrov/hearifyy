@@ -322,6 +322,8 @@ function ProductEditor({ product, onDelete }: { product: any; onDelete: () => vo
       <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Name" className={inputCls} />
       <input value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Price" type="number" className={inputCls} />
       <input value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} placeholder="Stock" type="number" className={inputCls} />
+      <input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="Category" className={inputCls} />
+
       <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description" rows={2} className={`${inputCls} sm:col-span-2`} />
       <div className="flex gap-2 sm:col-span-2">
         <button onClick={save} disabled={busy} className="rounded-full bg-[image:var(--gradient-primary)] px-5 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
