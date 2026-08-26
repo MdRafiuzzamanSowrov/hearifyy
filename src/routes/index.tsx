@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import heroImg from "@/assets/hero-headphones.jpg";
 import heroSlide2 from "@/assets/hero-slide-2.jpg";
 import heroSlide3 from "@/assets/hero-slide-3.jpg";
@@ -98,6 +98,38 @@ function Index() {
       return data;
     },
   });
+
+  const allProducts = products.data ?? [];
+
+  const categories = useMemo(() => {
+    const map = new Map<string, { name: string; count: number; image: string }>();
+    for (const p of allProducts) {
+      const name = ((p as any).category ?? "").trim();
+      if (!name) continue;
+      const img = ((p.images as string[]) ?? [])[0] ?? "";
+      const found = map.get(name.toLowerCase());
+      if (found) {
+        found.count += 1;
+        if (!found.image) found.image = img;
+      } else {
+        map.set(name.toLowerCase(), { name, count: 1, image: img });
+      }
+    }
+    return [...map.values()];
+  }, [allProducts]);
+
+  const [stripRowA, stripRowB] = useMemo(() => {
+    const shuffle = (arr: typeof allProducts) => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    return [shuffle(allProducts), shuffle(allProducts)];
+  }, [allProducts]);
+
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
@@ -247,7 +279,56 @@ function Index() {
         </div>
       </section>
 
+      {/* Shop by Category */}
+      <section className="py-12">
+        <div className="mx-auto grid max-w-7xl gap-6 px-6 lg:grid-cols-[260px_1fr]">
+          <aside className="h-fit overflow-hidden rounded-2xl border border-border/60 bg-card shadow-[var(--shadow-card)]">
+            <div className="border-b border-border/60 bg-primary/10 px-5 py-3 text-sm font-bold uppercase tracking-wide text-primary">
+              ☰ Shop by Category
+            </div>
+            <ul className="divide-y divide-border/50">
+              {categories.length === 0 && (
+                <li className="px-5 py-4 text-sm text-muted-foreground">No categories found</li>
+              )}
+              {categories.map((c) => (
+                <li key={c.name}>
+                  <a href="#collection" className="flex items-center justify-between px-5 py-3 text-sm font-medium text-foreground/80 hover:bg-primary/5 hover:text-primary">
+                    <span>{c.name}</span>
+                    <span className="text-xs text-muted-foreground">{c.count}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+          <div className="min-w-0">
+            <div className="hearify-marquee overflow-hidden rounded-2xl">
+              <div className="hearify-marquee-track gap-4" style={{ animationDuration: "38s" }}>
+                {[...categories, ...categories].map((c, i) => (
+                  <a
+                    key={`${c.name}-${i}`}
+                    href="#collection"
+                    className="relative h-44 w-56 shrink-0 overflow-hidden rounded-2xl shadow-[var(--shadow-card)]"
+                  >
+                    <StorageImage path={c.image} alt={c.name} className="h-full w-full object-cover" fallbackClassName="h-full w-full" />
+                    <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-md bg-foreground/70 px-3 py-1 text-xs font-bold uppercase tracking-wide text-background">
+                      {c.name}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Moving product strips */}
+      <section className="space-y-4 pb-6">
+        <ProductStrip products={stripRowA} duration={55} />
+        <ProductStrip products={stripRowB} duration={32} />
+      </section>
+
       {/* Just For You */}
+
       <section id="collection" className="py-20">
         <div className="mx-auto max-w-7xl px-6">
           <h2 className="mb-10 flex items-center gap-3 text-3xl font-bold text-foreground">
@@ -488,5 +569,33 @@ function PlayIcon() {
     <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
       <path d="M8 5v14l11-7z" />
     </svg>
+  );
+}
+
+function ProductStrip({ products, duration }: { products: any[]; duration: number }) {
+  if (!products.length) return null;
+  const items = products.length < 4 ? [...products, ...products, ...products] : products;
+  return (
+    <div className="hearify-marquee overflow-hidden">
+      <div className="hearify-marquee-track" style={{ animationDuration: `${duration}s` }}>
+        {[...items, ...items].map((p, i) => {
+          const img = ((p.images as string[]) ?? [])[0] ?? "";
+          return (
+            <Link
+              key={`${p.id}-${i}`}
+              to="/product/$id"
+              params={{ id: p.id }}
+              className="mr-4 flex w-72 shrink-0 items-center gap-3 overflow-hidden rounded-2xl border border-border/60 bg-card p-3 shadow-[var(--shadow-card)]"
+            >
+              <StorageImage path={img} alt={p.name} className="h-20 w-20 shrink-0 rounded-xl object-cover" fallbackClassName="h-20 w-20 shrink-0 rounded-xl" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-card-foreground">{p.name}</p>
+                <p className="mt-1 text-base font-bold text-primary">৳{p.price}</p>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </div>
   );
 }

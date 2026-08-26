@@ -63,6 +63,7 @@ export type Database = {
       }
       products: {
         Row: {
+          category: string | null
           created_at: string
           description: string | null
           id: string
@@ -72,6 +73,7 @@ export type Database = {
           stock: number
         }
         Insert: {
+          category?: string | null
           created_at?: string
           description?: string | null
           id?: string
@@ -81,6 +83,7 @@ export type Database = {
           stock?: number
         }
         Update: {
+          category?: string | null
           created_at?: string
           description?: string | null
           id?: string
