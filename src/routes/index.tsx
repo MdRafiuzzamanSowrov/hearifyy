@@ -360,6 +360,91 @@ function Index() {
   );
 }
 
+type Reel = {
+  id: string;
+  title: string | null;
+  media_url: string;
+  media_type: string;
+};
+
+function ReelsCarousel({ reels }: { reels: Reel[] }) {
+  const [api, setApi] = useState<CarouselApi>();
+  const [current, setCurrent] = useState(Math.floor(reels.length / 2));
+
+  useEffect(() => {
+    if (!api) return;
+    const onSelect = () => setCurrent(api.selectedScrollSnap());
+    api.on("select", onSelect);
+    onSelect();
+    return () => {
+      api.off("select", onSelect);
+    };
+  }, [api]);
+
+  return (
+    <Carousel
+      setApi={setApi}
+      opts={{ align: "center", loop: true, startIndex: Math.floor(reels.length / 2) }}
+      className="px-12"
+    >
+      <CarouselContent className="-ml-4 items-center py-6">
+        {reels.map((r, i) => {
+          const active = i === current;
+          return (
+            <CarouselItem
+              key={r.id}
+              className="pl-4 basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5"
+            >
+              <div
+                onClick={() => api?.scrollTo(i)}
+                className={`group relative aspect-[9/16] cursor-pointer overflow-hidden rounded-3xl bg-card shadow-[var(--shadow-card)] transition-all duration-500 ${
+                  active
+                    ? "z-10 scale-110 opacity-100 shadow-[var(--shadow-soft)]"
+                    : "scale-90 opacity-50 hover:opacity-75"
+                }`}
+              >
+                {r.media_type === "video" ? (
+                  <StorageVideo
+                    path={r.media_url}
+                    controls={active}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <StorageImage
+                    path={r.media_url}
+                    alt={r.title ?? ""}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                    fallbackClassName="h-full w-full"
+                  />
+                )}
+                {r.media_type === "video" && (
+                  <div
+                    className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity ${
+                      active ? "opacity-0 group-hover:opacity-100" : "opacity-100"
+                    }`}
+                  >
+                    <span className="grid h-16 w-16 place-items-center rounded-full bg-white/80 text-primary shadow-[var(--shadow-soft)]">
+                      <PlayIcon />
+                    </span>
+                  </div>
+                )}
+                {r.title && (
+                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-foreground/70 to-transparent p-4 text-sm font-semibold text-background">
+                    {r.title}
+                  </div>
+                )}
+              </div>
+            </CarouselItem>
+          );
+        })}
+      </CarouselContent>
+      <CarouselPrevious className="left-0 h-11 w-11 rounded-full border-none bg-card text-primary shadow-[var(--shadow-soft)] hover:bg-card/90" />
+      <CarouselNext className="right-0 h-11 w-11 rounded-full border-none bg-card text-primary shadow-[var(--shadow-soft)] hover:bg-card/90" />
+    </Carousel>
+  );
+}
+
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div>
